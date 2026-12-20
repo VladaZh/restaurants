@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12.15-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     gcc \
@@ -16,6 +16,8 @@ RUN poetry config virtualenvs.create false \
 
 COPY . /app/
 
+RUN chmod +x /app/entrypoint.sh
+
 EXPOSE 8000
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/app/entrypoint.sh"]

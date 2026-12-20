@@ -1,32 +1,16 @@
-import uvicorn
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from api.routers import router
 from db.db_models import Base
 from db.session import engine
+from versioning import versioning_router, setup_versioning
 
 app = FastAPI()
-
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+Instrumentator().instrument(app).expose(app, endpoint="/metrics")
 
 Base.metadata.create_all(bind=engine)
 
-
 app.include_router(router)
-
-if __name__ == "__main__":
-
-    uvicorn.run(
-        "main:app",
-        host="0.0.0.0",
-        port=8000,
-        reload=True,
-    )
+app.include_router(versioning_router)
+setup_versioning(app)

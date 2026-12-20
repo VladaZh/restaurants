@@ -11,7 +11,9 @@ class FormRequest(BaseModel):
     phone_number: str = Field(min_length=6, max_length=20)
     email: EmailStr
     reservation_date: datetime
+    reservation_time_minutes: int = 90
     number_of_guests: int = Field(ge=1, le=10)
+    restaurant_name: str
 
     @field_validator("phone_number")
     @classmethod
@@ -31,6 +33,9 @@ class FormResponse(BaseModel):
     phone_number: str
     email: Optional[str] = None
     reservation_date: datetime
+    reservation_time_minutes: int = 90
+    table_id: int
     number_of_guests: int
+    restaurant_name: str
 
     model_config = ConfigDict(from_attributes=True)
